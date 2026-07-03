@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bienestar Quest | Simulador PERMA</title>
+    <title>Bienestar Quest | Simulador PERMA Ampliado</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
@@ -150,7 +150,7 @@
 
     <div class="game-content">
         <div id="quiz-view">
-            <p id="progress-text">Desafío 1 de 8</p>
+            <p id="progress-text">Desafío 1 de 18</p>
             <p id="scenario-text">Cargando...</p>
             <div id="choices-box"></div>
             
@@ -164,7 +164,7 @@
 
         <div id="result-view" class="result-screen">
             <h2>¡Simulación Concluida!</h2>
-            <p id="result-desc" style="margin-bottom: 25px; line-height: 1.5;"></p>
+            <p id="result-desc" style="margin-bottom: 25px; line-height: 1.5; white-space: pre-wrap; text-align: left;"></p>
             <button class="choice-btn" style="text-align: center; background: var(--primary); color: white;" onclick="location.reload()">Volver a jugar</button>
         </div>
     </div>
@@ -222,9 +222,80 @@
             ]
         },
         {
-            text: "Antes de cerrar el día, haces una evaluación de cómo te fue.",
+            text: "Antes de cerrar el día, haces una evaluación de cómo te fue en general.",
             choices: [
-                { text: "Anotar qué aprendiste hoy, incluso si cometiste errores.", effects: { h: 20, e: 10, s: 0 }, feedback: "Fomentar una mentalidad de crecimiento (Growth Mindset) incrementa tu resiliencia ante futuros problemas.", type: "neg" }
+                { text: "Identificar y anotar 3 cosas buenas que pasaron y qué hiciste tú para que sucedieran.", effects: { h: 20, e: 10, s: 0 }, feedback: "Fomentar un registro enfocado en soluciones y gratitud nocturna incrementa la resiliencia y la calidad del sueño.", type: "pos" },
+                { text: "Darle vueltas repetitivas a tus errores y lo que salió mal sin buscar soluciones.", effects: { h: -20, e: -15, s: 0 }, feedback: "La rumiación negativa sin un enfoque constructivo perpetúa el malestar y activa el sistema de alerta innecesariamente.", type: "neg" }
+            ]
+        },
+        {
+            text: "Te enfrentas a una crítica constructiva pero un poco dura por parte de un profesor.",
+            choices: [
+                { text: "Adoptar una Mentalidad de Crecimiento: analizar los puntos clave para mejorar tu proyecto.", effects: { h: 15, e: 5, s: 0 }, feedback: "La mentalidad de crecimiento (Dweck) reinterpreta el error como información valiosa y combustible para el Logro (A).", type: "pos" },
+                { text: "Tomarlo personal, asumir que no eres bueno en esto y desmotivarte.", effects: { h: -15, e: -15, s: 0 }, feedback: "La mentalidad fija asume que las habilidades son inmutables, lo que destruye la autoeficacia y la motivación interna.", type: "neg" }
+            ]
+        },
+        {
+            text: "Estás organizando tus horarios de la semana y te das cuenta de que no agendaste tiempo libre.",
+            choices: [
+                { text: "Bloquear espacios obligatorios en tu agenda para descanso absoluto y esparcimiento.", effects: { h: 15, e: 20, s: 5 }, feedback: "La renovación sistemática de energía previene el desgaste crónico y optimiza el rendimiento general a largo plazo.", type: "pos" },
+                { text: "Dejar que el tiempo libre dependa de si terminas absolutamente todo el trabajo.", effects: { h: -10, e: -15, s: -10 }, feedback: "El trabajo se expande para llenar el tiempo disponible (Ley de Parkinson); si no agendas el descanso, nunca llegará.", type: "neg" }
+            ]
+        },
+        {
+            text: "Notas que un amigo cercano ha estado muy distante y callado últimamente.",
+            choices: [
+                { text: "Mandarle un mensaje sincero diciéndole que te importa y que estás ahí si quiere hablar.", effects: { h: 15, e: 0, s: 20 }, feedback: "La empatía y la respuesta activa-constructiva fortalecen las Relaciones Positivas (R) y el apoyo mutuo.", type: "pos" },
+                { text: "Asumir que está molesto contigo y alejarte tú también para evitar conflictos.", effects: { h: -10, e: -5, s: -15 }, feedback: "Los malentendidos basados en la falta de comunicación rompen redes de apoyo vitales para el bienestar.", type: "neg" }
+            ]
+        },
+        {
+            text: "Tienes la oportunidad de participar en un voluntariado el fin de semana.",
+            choices: [
+                { text: "Inscribirte para apoyar en una causa comunitaria local.", effects: { h: 20, e: -5, s: 15 }, feedback: "¡Pilar M (Significado)! Conectarse con actividades altruistas eleva los niveles de felicidad eudaimónica duradera.", type: "pos" },
+                { text: "Quedarte en casa descansando pasivamente en el sillón.", effects: { h: 5, e: 10, s: -5 }, feedback: "El descanso pasivo ayuda al cuerpo, pero no nutre el sentido de propósito ni la trascendencia existencial.", type: "neg" }
+            ]
+        },
+        {
+            text: "Recibes una excelente noticia: aprobaste un examen muy difícil con una gran nota.",
+            choices: [
+                { text: "Compartirlo con las personas que te quieren y celebrar el esfuerzo invertido.", effects: { h: 20, e: 5, s: 15 }, feedback: "La capitalización (compartir éxitos) multiplica el impacto emocional de las Emociones Positivas (P) y une a las personas.", type: "pos" },
+                { text: "Restarle importancia, decir que fue suerte y pasar al siguiente pendiente inmediatamente.", effects: { h: -5, e: -5, s: -5 }, feedback: "Minimizar los propios logros impide que el cerebro asimile el éxito, debilitando el pilar del Logro (A).", type: "neg" }
+            ]
+        },
+        {
+            text: "Un amigo te platica un logro muy importante que acaba de conseguir.",
+            choices: [
+                { text: "Mostrar entusiasmo genuino, hacerle preguntas sobre cómo se siente y felicitarlo de corazón.", effects: { h: 15, e: 5, s: 20 }, feedback: "La comunicación activa-constructiva es el único estilo que incrementa los niveles de confianza y salud en una relación (Gottman).", type: "pos" },
+                { text: "Decir un simple 'qué bien' y cambiar de tema para hablar de tus cosas.", effects: { h: -5, e: 0, s: -15 }, feedback: "La respuesta pasiva-destructiva o egocéntrica debilita los lazos afectivos y genera distanciamiento.", type: "neg" }
+            ]
+        },
+        {
+            text: "Sientes que tu rutina diaria se ha vuelto monótona y carece de desafíos estimulantes.",
+            choices: [
+                { text: "Aprender una habilidad nueva completamente fuera de tu zona de confort.", effects: { h: 15, e: 10, s: 0 }, feedback: "La neuroplasticidad se estimula mediante nuevos aprendizajes, promoviendo el Involucramiento (E) y vitalidad.", type: "pos" },
+                { text: "Mantener la rutina igual para evitar la incomodidad o el miedo al fracaso.", effects: { h: -10, e: -10, s: 0 }, feedback: "El estancamiento prolongado reduce la satisfacción con la vida y apaga el entusiasmo cognitivo.", type: "neg" }
+            ]
+        },
+        {
+            text: "Estás experimentando una emoción incómoda como frustración o tristeza.",
+            choices: [
+                { text: "Aceptar la emoción, nombrarla y permitirte sentirla sin juzgarte.", effects: { h: 10, e: 5, s: 0 }, feedback: "La agilidad emocional (Susan David) enseña que etiquetar las emociones reduce la intensidad de la respuesta de estrés en la amígdala.", type: "pos" },
+                { text: "Reprimirla, enojarte contigo mismo por sentirte así e intentar distraerte a la fuerza.", effects: { h: -15, e: -15, s: 0 }, feedback: "La supresión emocional incrementa el malestar fisiológico y a largo plazo sabotea la salud mental.", type: "neg" }
+            ]
+        },
+        {
+            text: "Te das cuenta de que llevas días comparando tu estilo de vida con lo que otros suben a redes.",
+            choices: [
+                { text: "Establecer límites de tiempo en apps de redes y enfocarte en tus metas reales.", effects: { h: 15, e: 10, s: 5 }, feedback: "Reducir la comparación social descendente o ascendente te devuelve el control sobre tu atención y auto-concepto.", type: "pos" },
+                { text: "Seguir consumiendo ese contenido pensando que te servirá de 'motivación' aunque te sientas mal.", effects: { h: -20, e: -10, s: -10 }, feedback: "La exposición continua a vidas idealizadas falsas genera una brecha aspiracional dañina para el bienestar subjetivo.", type: "neg" }
+            ]
+        },
+        {
+            text: "Tienes la oportunidad de definir tu propósito personal a mediano plazo.",
+            choices: [
+                { text: "Identificar tus valores fundamentales y diseñar metas alineadas a ellos.", effects: { h: 25, e: 15, s: 10 }, feedback: "¡Pilar M (Significado)! Vivir en coherencia con tus valores nucleares genera la forma más profunda y estable de felicidad.", type: "pos" },
+                { text: "Dejarte llevar por lo que la sociedad o los demás esperan de ti sin cuestionarlo.", effects: { h: -15, e: -10, s: -5 }, feedback: "La falta de autonomía e introspección aliena al individuo, reduciendo drásticamente el bienestar existencial.", type: "neg" }
             ]
         }
     ];
@@ -291,7 +362,7 @@
         const resultView = document.getElementById('result-view');
         resultView.style.display = "block";
 
-        let finalMsg = `Tus indicadores finales:\nFelicidad: ${stats.h}% | Energía: ${stats.e}% | Capital Social: ${stats.s}%\n\n`;
+        let finalMsg = `Tus indicadores finales:\\nFelicidad: ${stats.h}% | Energía: ${stats.e}% | Capital Social: ${stats.s}%\\n\\n`;
         if (stats.h > 75) {
             finalMsg += "🏆 ¡Maestro del Bienestar! Tus elecciones diarias están alineadas perfectamente con la Psicología Positiva. Sabes equilibrar tus demandas biológicas con tus metas personales y la conexión humana.";
         } else if (stats.h > 45) {
