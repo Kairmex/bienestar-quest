@@ -362,7 +362,7 @@
         const resultView = document.getElementById('result-view');
         resultView.style.display = "block";
 
-        let finalMsg = `Tus indicadores finales:\\nFelicidad: ${stats.h}% | Energía: ${stats.e}% | Capital Social: ${stats.s}%\\n\\n`;
+        let finalMsg = `Tus indicadores finales: Felicidad: ${stats.h}% | Energía: ${stats.e}% | Capital Social: ${stats.s}%. `;
         if (stats.h > 75) {
             finalMsg += "🏆 ¡Maestro del Bienestar! Tus elecciones diarias están alineadas perfectamente con la Psicología Positiva. Sabes equilibrar tus demandas biológicas con tus metas personales y la conexión humana.";
         } else if (stats.h > 45) {
