@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bienestar Quest | Simulador PERMA Completo</title>
+    <title>Bienestar Quest | Simulador PERMA 20</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
@@ -135,7 +135,7 @@
 
     <div class="game-content">
         <div id="quiz-view">
-            <p id="progress-text">Desafío 1 de 18</p>
+            <p id="progress-text">Desafío 1 de 20</p>
             <p id="scenario-text">Cargando...</p>
             <div id="choices-box"></div>
             
@@ -279,8 +279,22 @@
         {
             text: "Tienes la oportunidad de definir tu propósito personal a mediano plazo.",
             choices: [
-                { text: "Identificar tus valores fundamentales y diseñar metas alineadas.", effects: { h: 25, e: 15, s: 10 }, feedback: "¡Pilar M (Significado)! Vivir en coherencia con tus valores genera felicidad estable.", type: "pos" },
+                { text: "Identificar tus valores fundamentales y diseñar metas alineadas.", effects: { h: 25, e: 15, s: 10 }, feedback: "¡Pilar M (Significado)! Vivir en coherence con tus valores genera felicidad estable.", type: "pos" },
                 { text: "Dejarte llevar por lo que los demás esperan de ti sin cuestionarlo.", effects: { h: -15, e: -10, s: -5 }, feedback: "La falta de autonomía aliena al individuo, reduciendo el bienestar existencial.", type: "neg" }
+            ]
+        },
+        {
+            text: "Un amigo te cancela planes de última hora debido a una carga imprevista de trabajo.",
+            choices: [
+                { text: "Mostrarte comprensivo, desearle éxito y reprogramar de forma positiva.", effects: { h: 15, e: 5, s: 15 }, feedback: "La flexibilidad cognitiva en las relaciones consolida la confianza mutua a largo plazo.", type: "pos" },
+                { text: "Tomarlo a mal, contestar de forma fría y resentirte por la cancelación.", effects: { h: -15, e: -5, s: -20 }, feedback: "La rigidez social ante los imprevistos de otros debilita los vínculos de soporte emocional.", type: "neg" }
+            ]
+        },
+        {
+            text: "Te das cuenta de que has cumplido una meta que te costó meses de esfuerzo continuo.",
+            choices: [
+                { text: "Pausar para asimilar el logro, darte el crédito y saborear la satisfacción interna.", effects: { h: 25, e: 15, s: 5 }, feedback: "¡Pilar A (Logro)! Registrar conscientemente tus éxitos consolida tu sentido de autoeficacia.", type: "pos" },
+                { text: "Ignorar la celebración y saltar de inmediato a buscar un reto más difícil.", effects: { h: -10, e: -20, s: 0 }, feedback: "La 'cinta de correr hedonista' nos hace perseguir metas sin disfrutar el logro, causando fatiga.", type: "neg" }
             ]
         }
     ];
@@ -311,3 +325,48 @@
             btn.innerText = choice.text;
             btn.onclick = () => makeChoice(choice);
             choicesBox.appendChild(btn);
+        });
+        document.getElementById('feedback-box').classList.remove('visible');
+        document.getElementById('next-btn').style.display = "none";
+    }
+
+    function makeChoice(choice) {
+        stats.h = Math.min(100, Math.max(0, stats.h + choice.effects.h));
+        stats.e = Math.min(100, Math.max(0, stats.e + choice.effects.e));
+        stats.s = Math.min(100, Math.max(0, stats.s + choice.effects.s));
+        updateUI();
+        const feedbackBox = document.getElementById('feedback-box');
+        document.getElementById('feedback-text').innerText = choice.feedback;
+        feedbackBox.className = `feedback-box visible ${choice.type === 'pos' ? 'feedback-pos' : 'feedback-neg'}`;
+        document.getElementById('choices-box').innerHTML = "";
+        document.getElementById('next-btn').style.display = "block";
+    }
+
+    function nextQuestion() {
+        currentIdx++;
+        if (currentIdx < scenarios.length) {
+            loadScenario();
+        } else {
+            showFinalResults();
+        }
+    }
+
+    function showFinalResults() {
+        document.getElementById('quiz-view').style.display = "none";
+        const resultView = document.getElementById('result-view');
+        resultView.style.display = "block";
+        let finalMsg = "Indicadores finales: Felicidad: " + stats.h + "% | Energia: " + stats.e + "% | Capital Social: " + stats.s + "%. ";
+        if (stats.h > 75) {
+            finalMsg += "¡Maestro del Bienestar! Tus elecciones diarias están alineadas perfectamente con la Psicología Positiva. Sabes equilibrar tus demandas biológicas con tus metas personales y la conexión humana.";
+        } else if (stats.h > 45) {
+            finalMsg += "Buen equilibrio. Conoces los principios básicos, pero en ocasiones sacrificas tu salud o tus relaciones por actividades pasivas. ¡Recuerda que el bienestar es un músculo diario!";
+        } else {
+            finalMsg += "Alerta de Bienestar. Tus niveles están en la zona de riesgo. Estás priorizando dinámicas que agotan tu energía mental y te aíslan. Te recomendamos repasar los pilares del modelo PERMA.";
+        }
+        document.getElementById('result-desc').innerText = finalMsg;
+    }
+    loadScenario();
+    updateUI();
+</script>
+</body>
+</html>
