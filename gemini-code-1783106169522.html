@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bienestar Quest | Simulador PERMA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #a855f7;
+            --bg: #f8fafc;
+            --text: #1e293b;
+            --happy: #fbbf24;
+            --energy: #10b981;
+            --social: #f472b6;
+            --card: #ffffff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .app-card {
+            background: var(--card);
+            width: 100%;
+            max-width: 500px;
+            border-radius: 30px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stats-panel {
+            padding: 20px;
+            background: #ffffff;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .stat-item { text-align: center; }
+        .stat-label { font-size: 0.75rem; font-weight: 700; color: #64748b; margin-bottom: 5px; display: block; }
+        .stat-value { font-size: 1.2rem; font-weight: 700; color: var(--primary); }
+
+        .progress-container {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            margin-top: 6px;
+            overflow: hidden;
+        }
+
+        .progress-fill { height: 100%; transition: width 0.4s ease-in-out; }
+
+        .game-content { padding: 25px; flex-grow: 1; }
+        #progress-text { font-size: 0.85rem; color: var(--primary); font-weight: 700; text-transform: uppercase; margin-bottom: 10px; }
+        #scenario-text { font-size: 1.2rem; font-weight: 600; line-height: 1.4; margin-bottom: 20px; }
+
+        .choice-btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            margin-bottom: 12px;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            cursor: pointer;
+            text-align: left;
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+
+        .choice-btn:hover {
+            background: #f5f3ff;
+            border-color: var(--primary);
+            transform: translateX(4px);
+        }
+
+        .feedback-box {
+            display: none;
+            padding: 18px;
+            border-radius: 16px;
+            margin-top: 10px;
+        }
+
+        .feedback-box.visible { display: block; }
+        .feedback-pos { background: #dcfce7; color: #166534; border-left: 5px solid #22c55e; }
+        .feedback-neg { background: #fee2e2; color: #991b1b; border-left: 5px solid #ef4444; }
+        .science-pill { display: inline-block; font-size: 0.7rem; padding: 2px 8px; background: rgba(0,0,0,0.08); border-radius: 10px; margin-bottom: 6px; font-weight: 700; text-transform: uppercase; }
+
+        .next-btn {
+            display: none;
+            width: 100%;
+            padding: 16px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 15px;
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3);
+        }
+
+        .next-btn:hover { background: #4f46e5; }
+        .result-screen { display: none; text-align: center; padding: 10px; }
+        .result-screen h2 { font-size: 1.8rem; color: var(--primary); margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="app-card">
+    <div class="stats-panel">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <span class="stat-label">Felicidad</span>
+                <span class="stat-value" id="h-val">50</span>
+                <div class="progress-container"><div id="h-bar" class="progress-fill" style="width: 50%; background: var(--happy);"></div></div>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Energía</span>
+                <span class="stat-value" id="e-val">50</span>
+                <div class="progress-container"><div id="e-bar" class="progress-fill" style="width: 50%; background: var(--energy);"></div></div>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Social</span>
+                <span class="stat-value" id="s-val">50</span>
+                <div class="progress-container"><div id="s-bar" class="progress-fill" style="width: 50%; background: var(--social);"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-content">
+        <div id="quiz-view">
+            <p id="progress-text">Desafío 1 de 8</p>
+            <p id="scenario-text">Cargando...</p>
+            <div id="choices-box"></div>
+            
+            <div id="feedback-box" class="feedback-box">
+                <span class="science-pill">Evidencia Científica:</span>
+                <p id="feedback-text"></p>
+            </div>
+            
+            <button id="next-btn" class="next-btn" onclick="nextQuestion()">Siguiente paso</button>
+        </div>
+
+        <div id="result-view" class="result-screen">
+            <h2>¡Simulación Concluida!</h2>
+            <p id="result-desc" style="margin-bottom: 25px; line-height: 1.5;"></p>
+            <button class="choice-btn" style="text-align: center; background: var(--primary); color: white;" onclick="location.reload()">Volver a jugar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const scenarios = [
+        {
+            text: "Suena tu alarma por la mañana. Tienes unos minutos libres. ¿Cómo inicias?",
+            choices: [
+                { text: "Practicar 5 min de agradecimiento consciente por 3 cosas específicas.", effects: { h: 15, e: 10, s: 0 }, feedback: "¡Pilar P (Emociones Positivas)! Agradecer entrena la atención de tu cerebro para enfocarse en recursos en lugar de amenazas.", type: "pos" },
+                { text: "Revisar notificaciones y redes sociales antes de pararte.", effects: { h: -10, e: -15, s: 5 }, feedback: "Iniciar de forma reactiva inunda tu cerebro de dopamina artificial rápida, generando ansiedad temprana.", type: "neg" }
+            ]
+        },
+        {
+            text: "Te asignan un proyecto escolar o laboral bastante complejo y demandante.",
+            choices: [
+                { text: "Dividir la meta en pequeños avances y celebrar cada micro-logro.", effects: { h: 10, e: 5, s: 0 }, feedback: "¡Pilar A (Logro / Achievement)! Las metas pequeñas liberan dopamina saludable y aumentan la autoeficacia percibida.", type: "pos" },
+                { text: "Obsesionarte con el resultado final y trabajar sin parar hasta el cansancio.", effects: { h: -10, e: -25, s: -5 }, feedback: "El perfeccionismo rígido sabotea el bienestar y acelera el síndrome de burnout (agotamiento).", type: "neg" }
+            ]
+        },
+        {
+            text: "Estás estudiando y te sientes completamente bloqueado cognitivamente.",
+            choices: [
+                { text: "Caminar 10 minutos por un parque o zona con plantas.", effects: { h: 10, e: 20, s: 0 }, feedback: "La Teoría de Restauración de la Atención demuestra que la naturaleza recarga la energía mental y la creatividad.", type: "pos" },
+                { text: "Revisar tu teléfono en la silla por 10 minutos.", effects: { h: -5, e: -10, s: 5 }, feedback: "El descanso con pantallas no es descanso real; el cerebro sigue procesando estímulos y no se recupera.", type: "neg" }
+            ]
+        },
+        {
+            text: "Es hora del almuerzo, tienes mucha tarea pero un amigo te invita a comer.",
+            choices: [
+                { text: "Aceptar la invitación y platicar cara a cara de temas casuales.", effects: { h: 15, e: -5, s: 25 }, feedback: "¡Pilar R (Relaciones)! Los vínculos significativos son el pilar de protección emocional más sólido en los seres humanos.", type: "pos" },
+                { text: "Comer rápido frente a la computadora para adelantar pendientes.", effects: { h: -5, e: 10, s: -15 }, feedback: "El aislamiento incrementa el estrés. El trabajo constante sin pausas sociales reduce el bienestar a largo plazo.", type: "neg" }
+            ]
+        },
+        {
+            text: "Te das cuenta de que pasas el día haciendo cosas por obligación y nada por pasión. ¿Qué haces?",
+            choices: [
+                { text: "Agendar 30 minutos a la semana para un hobbie creativo (música, dibujo, etc.).", effects: { h: 20, e: 15, s: 0 }, feedback: "¡Pilar E (Involucramiento / Engagement)! Activar el estado de 'Flow' o fluidez protege tu salud mental.", type: "pos" },
+                { text: "Ignorarlo; piensas que el éxito requiere sacrificar cualquier pasatiempo.", effects: { h: -15, e: -10, s: 0 }, feedback: "La ausencia de 'Flow' produce aburrimiento existencial y reduce drásticamente el bienestar subjetivo.", type: "neg" }
+            ]
+        },
+        {
+            text: "Un compañero de clase está teniendo serias dificultades con un tema que tú dominas.",
+            choices: [
+                { text: "Ofrecerte a explicarle pacientemente durante un descanso.", effects: { h: 25, e: -10, s: 20 }, feedback: "¡Pilar M (Significado / Meaning)! El comportamiento prosocial activa los centros de recompensa y da un propósito trascendental.", type: "pos" },
+                { text: "Evitar involucrarte porque necesitas priorizar tus propios asuntos.", effects: { h: 0, e: 10, s: -10 }, feedback: "Aunque ahorras tiempo individual, dejas pasar la oportunidad de construir capital social y sentido de trascendencia.", type: "neg" }
+            ]
+        },
+        {
+            text: "Llegas a casa sumamente estresado por las actividades del día.",
+            choices: [
+                { text: "Realizar una rutina breve de ejercicio o estiramientos.", effects: { h: 15, e: 15, s: 0 }, feedback: "El ejercicio quema físicamente las hormonas del estrés (cortisol) y genera endorfinas que elevan el ánimo.", type: "pos" },
+                { text: "Acostarte a ver videos de manera pasiva hasta dormirte.", effects: { h: -10, e: -10, s: -10 }, feedback: "El ocio pasivo prolongado puede alterar los ciclos de sueño y perpetuar el cansancio mental al día siguiente.", type: "neg" }
+            ]
+        },
+        {
+            text: "Antes de cerrar el día, haces una evaluación de cómo te fue.",
+            choices: [
+                { text: "Anotar qué aprendiste hoy, incluso si cometiste errores.", effects: { h: 20, e: 10, s: 0 }, feedback: "Fomentar una mentalidad de crecimiento (Growth Mindset) incrementa tu resiliencia ante futuros problemas.", type: "neg" }
+            ]
+        }
+    ];
+
+    let stats = { h: 50, e: 50, s: 50 };
+    let currentIdx = 0;
+
+    function updateUI() {
+        document.getElementById('h-val').innerText = stats.h;
+        document.getElementById('e-val').innerText = stats.e;
+        document.getElementById('s-val').innerText = stats.s;
+
+        document.getElementById('h-bar').style.width = Math.min(Math.max(stats.h, 0), 100) + "%";
+        document.getElementById('e-bar').style.width = Math.min(Math.max(stats.e, 0), 100) + "%";
+        document.getElementById('s-bar').style.width = Math.min(Math.max(stats.s, 0), 100) + "%";
+    }
+
+    function loadScenario() {
+        document.getElementById('progress-text').innerText = `Desafío ${currentIdx + 1} de ${scenarios.length}`;
+        const scenario = scenarios[currentIdx];
+        document.getElementById('scenario-text').innerText = scenario.text;
+        
+        const choicesBox = document.getElementById('choices-box');
+        choicesBox.innerHTML = "";
+        
+        scenario.choices.forEach(choice => {
+            const btn = document.createElement('button');
+            btn.className = "choice-btn";
+            btn.innerText = choice.text;
+            btn.onclick = () => makeChoice(choice);
+            choicesBox.appendChild(btn);
+        });
+
+        document.getElementById('feedback-box').classList.remove('visible');
+        document.getElementById('next-btn').style.display = "none";
+    }
+
+    function makeChoice(choice) {
+        stats.h = Math.min(100, Math.max(0, stats.h + choice.effects.h));
+        stats.e = Math.min(100, Math.max(0, stats.e + choice.effects.e));
+        stats.s = Math.min(100, Math.max(0, stats.s + choice.effects.s));
+
+        updateUI();
+
+        const feedbackBox = document.getElementById('feedback-box');
+        document.getElementById('feedback-text').innerText = choice.feedback;
+        feedbackBox.className = `feedback-box visible ${choice.type === 'pos' ? 'feedback-pos' : 'feedback-neg'}`;
+
+        document.getElementById('choices-box').innerHTML = "";
+        document.getElementById('next-btn').style.display = "block";
+    }
+
+    function nextQuestion() {
+        currentIdx++;
+        if (currentIdx < scenarios.length) {
+            loadScenario();
+        } else {
+            showFinalResults();
+        }
+    }
+
+    function showFinalResults() {
+        document.getElementById('quiz-view').style.display = "none";
+        const resultView = document.getElementById('result-view');
+        resultView.style.display = "block";
+
+        let finalMsg = `Tus indicadores finales:\nFelicidad: ${stats.h}% | Energía: ${stats.e}% | Capital Social: ${stats.s}%\n\n`;
+        if (stats.h > 75) {
+            finalMsg += "🏆 ¡Maestro del Bienestar! Tus elecciones diarias están alineadas perfectamente con la Psicología Positiva. Sabes equilibrar tus demandas biológicas con tus metas personales y la conexión humana.";
+        } else if (stats.h > 45) {
+            finalMsg += "⚖️ Buen equilibrio. Conoces los principios básicos, pero en ocasiones sacrificas tu salud o tus relaciones por actividades pasivas. ¡Recuerda que el bienestar es un músculo diario!";
+        } else {
+            finalMsg += "⚠️ Alerta de Bienestar. Tus niveles están en la zona de riesgo. Estás priorizando dinámicas que agotan tu energía mental y te aíslan. Te recomendamos repasar los pilares de Relaciones y Emociones Positivas del modelo PERMA.";
+        }
+        document.getElementById('result-desc').innerText = finalMsg;
+    }
+
+    loadScenario();
+    updateUI();
+</script>
+
+</body>
+</html>
